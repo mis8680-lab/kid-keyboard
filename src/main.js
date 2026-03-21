@@ -120,22 +120,33 @@ function hideHint() {
   setTimeout(() => hint.remove(), 900);
 }
 
-// --- Keyboard handler ---
-document.addEventListener('keydown', (e) => {
-  if (e.repeat) return;
+// --- Shared trigger ---
+function trigger(x, y, label = '') {
   if (audioCtx.state === 'suspended') audioCtx.resume();
-
   hideHint();
 
   const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
-  const x = Math.random() * (window.innerWidth  - 200) + 100;
-  const y = Math.random() * (window.innerHeight - 250) + 100;
-
   spawnEmoji(animal, x, y);
   addConfetti(x + 65, y + 65);
   playNote(NOTES[Math.floor(Math.random() * NOTES.length)]);
-  showKey(e.key.length === 1 ? e.key : '');
+  if (label) showKey(label);
+}
+
+// --- Keyboard handler ---
+document.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  const x = Math.random() * (window.innerWidth  - 200) + 100;
+  const y = Math.random() * (window.innerHeight - 250) + 100;
+  trigger(x, y, e.key.length === 1 ? e.key : '');
 });
+
+// --- Touch handler ---
+document.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  for (const touch of e.changedTouches) {
+    trigger(touch.clientX, touch.clientY);
+  }
+}, { passive: false });
 
 // --- Vehicle crossings ---
 function spawnVehicle() {
